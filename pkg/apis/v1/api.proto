@@ -425,13 +425,11 @@ message SchedulePolicyInfo {
     bool auto_delete = 7;
     // supports_advanced_features - this option is to indicate, whether the policy is created with advanced feature support multiday, biweekly, relative and selective monthly
     bool supports_advanced_features = 8;
-    reserved 9;
-    reserved "protection_period_days";
     // System-managed field (OUTPUT) - true on policies created by this release or
     // later. An object-lock policy with managed_retention takes the retain and
     // incremental counts from the request and rejects auto_delete. Any value set in
     // the request is ignored.
-    bool managed_retention = 10;
+    bool managed_retention = 9;
 
     message IncrementalCount {
         uint64 count = 1 [ (gogoproto.jsontag) = "count" ];
@@ -1151,8 +1149,12 @@ message BackupInfo {
     // cleanup_dependent_backups is the lookup table for CleanupDetails.dependent_backup_index --
     // the backup (name+uid) owning a volume's blocker snapshot. Index 0 = "no dependent backup".
     repeated ObjectRef cleanup_dependent_backups = 63;
-    reserved 64, 65;
-    reserved "retention_state", "resources_locked_until";
+    // System-managed field (OUTPUT) - on a scheduled backup of a location with
+    // managed_retention: the name of the retained backup whose protection includes this
+    // backup (its own name when it is retained, or "the active KDMP folder"). Empty when
+    // the backup is not protected. Only px-backup's release writes it; any value set in a
+    // request is ignored.
+    string retention_needed_by = 64;
 
     // Message for maintaining status of sync operations
     message SyncStatusInfo {
@@ -1282,18 +1284,11 @@ message BackupInfo {
     // VolumeRetention is the retention state of one volume entry on a location with
     // managed_retention. px-backup writes it; it is never read from a request.
     message VolumeRetention {
-        // Unknown until the parent lookup answers. KDMP volumes stay Unknown.
-        ParentState parent_state = 1;
-        // The full cloudsnap ID of the parent when parent_state is Incremental.
-        string parent_snapshot_id = 2;
+        // Empty until the parent lookup answers; "Full" for a full; otherwise the full
+        // cloudsnap ID of the parent. KDMP volumes stay empty.
+        string parent_snapshot_id = 1;
         // The date this volume's unit was last extended to. Unset until the first renewal.
-        google.protobuf.Timestamp locked_until = 3;
-
-        enum ParentState {
-            Unknown = 0;
-            Full = 1;
-            Incremental = 2;
-        }
+        google.protobuf.Timestamp locked_until = 2;
     }
 
     // CleanupDetails captures per-volume garbage-collection state for the unified

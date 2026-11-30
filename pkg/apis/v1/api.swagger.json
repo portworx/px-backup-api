@@ -6172,6 +6172,10 @@
             "$ref": "#/definitions/ObjectRef"
           },
           "description": "cleanup_dependent_backups is the lookup table for CleanupDetails.dependent_backup_index --\nthe backup (name+uid) owning a volume's blocker snapshot. Index 0 = \"no dependent backup\"."
+        },
+        "retention_needed_by": {
+          "type": "string",
+          "description": "System-managed field (OUTPUT) - on a scheduled backup of a location with\nmanaged_retention: the name of the retained backup whose protection includes this\nbackup (its own name when it is retained, or \"the active KDMP folder\"). Empty when\nthe backup is not protected. Only px-backup's release writes it; any value set in a\nrequest is ignored."
         }
       }
     },
@@ -6441,13 +6445,9 @@
     "BackupInfoVolumeRetention": {
       "type": "object",
       "properties": {
-        "parent_state": {
-          "$ref": "#/definitions/VolumeRetentionParentState",
-          "description": "Unknown until the parent lookup answers. KDMP volumes stay Unknown."
-        },
         "parent_snapshot_id": {
           "type": "string",
-          "description": "The full cloudsnap ID of the parent when parent_state is Incremental."
+          "description": "Empty until the parent lookup answers; \"Full\" for a full; otherwise the full\ncloudsnap ID of the parent. KDMP volumes stay empty."
         },
         "locked_until": {
           "type": "string",
@@ -12895,15 +12895,6 @@
     "VolumeResourceOnlyPolicyUpdateResponse": {
       "type": "object",
       "title": "Define VolumeResourceOnlyPolicyUpdateResponse struct"
-    },
-    "VolumeRetentionParentState": {
-      "type": "string",
-      "enum": [
-        "Unknown",
-        "Full",
-        "Incremental"
-      ],
-      "default": "Unknown"
     },
     "completionTimeInfo": {
       "type": "object",
