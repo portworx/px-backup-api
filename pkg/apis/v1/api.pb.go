@@ -7515,8 +7515,8 @@ func (m *BackupInfo_BackupObjectType) GetType() BackupInfo_BackupObjectType_Type
 // VolumeRetention is the retention state of one volume entry on a location with
 // managed_retention. px-backup writes it; it is never read from a request.
 type BackupInfo_VolumeRetention struct {
-	// Empty until the parent lookup answers; "Full" for a full; otherwise the full
-	// cloudsnap ID of the parent. KDMP volumes stay empty.
+	// Empty for a full, and for an incremental until the parent lookup answers;
+	// otherwise the full cloudsnap ID of the parent. KDMP volumes stay empty.
 	ParentSnapshotId string `protobuf:"bytes,1,opt,name=parent_snapshot_id,json=parentSnapshotId,proto3" json:"parent_snapshot_id,omitempty"`
 	// The date this volume's unit was last extended to. Unset until the first renewal.
 	LockedUntil *types.Timestamp `protobuf:"bytes,2,opt,name=locked_until,json=lockedUntil,proto3" json:"locked_until,omitempty"`

@@ -1284,8 +1284,8 @@ message BackupInfo {
     // VolumeRetention is the retention state of one volume entry on a location with
     // managed_retention. px-backup writes it; it is never read from a request.
     message VolumeRetention {
-        // Empty until the parent lookup answers; "Full" for a full; otherwise the full
-        // cloudsnap ID of the parent. KDMP volumes stay empty.
+        // Empty for a full, and for an incremental until the parent lookup answers;
+        // otherwise the full cloudsnap ID of the parent. KDMP volumes stay empty.
         string parent_snapshot_id = 1;
         // The date this volume's unit was last extended to. Unset until the first renewal.
         google.protobuf.Timestamp locked_until = 2;

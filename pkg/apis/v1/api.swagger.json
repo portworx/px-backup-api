@@ -6447,7 +6447,7 @@
       "properties": {
         "parent_snapshot_id": {
           "type": "string",
-          "description": "Empty until the parent lookup answers; \"Full\" for a full; otherwise the full\ncloudsnap ID of the parent. KDMP volumes stay empty."
+          "description": "Empty for a full, and for an incremental until the parent lookup answers;\notherwise the full cloudsnap ID of the parent. KDMP volumes stay empty."
         },
         "locked_until": {
           "type": "string",
