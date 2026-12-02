@@ -15535,6 +15535,13 @@
             "$ref": "#/definitions/DuplicateClusterGroup"
           },
           "description": "duplicate_clusters lists every group of cluster_object rows that\npoint at the same Kubernetes API endpoint. Each group needs one\n--pick-cluster on the switch call; the picked cluster wins and\nevery other cluster in the group is merged into it."
+        },
+        "super_admins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SuperAdminInfo"
+          },
+          "description": "super_admins lists every enabled Keycloak user carrying the\npx-backup-super.admin role at the moment assess ran. It is the\noperator's shortlist of valid --target-owner values for the\nfollowing StartSwitch. The list is advisory: StartSwitch re-checks\nthe chosen owner against Keycloak at switch time, so a user added\nor removed between assess and switch is handled correctly.\n\nEmpty with no warning means the installation really has no Super\nAdmin. Empty with a \"super_admins_unavailable\" warning means\nKeycloak was unreachable during assess; the operator still gets\nthe rest of the report."
         }
       },
       "description": "MigrationReport is the JSON shape of Confluence Appendix A.10."
@@ -19598,6 +19605,24 @@
         }
       },
       "description": "Counts of items (volumes, resources, etc.) grouped by their status."
+    },
+    "SuperAdminInfo": {
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        }
+      },
+      "description": "SuperAdminInfo is one entry in MigrationReport.super_admins. uid is\nthe Keycloak subject that MigrationRunObject.switched_by stores on\ncommit, so the operator can copy it directly into --target-owner.\nusername and email are present for display; display_name is\nFirstName + \" \" + LastName with whitespace trimmed."
     },
     "SuspendedBySource": {
       "type": "string",

@@ -8147,6 +8147,30 @@ message MigrationReport {
     // --pick-cluster on the switch call; the picked cluster wins and
     // every other cluster in the group is merged into it.
     repeated DuplicateClusterGroup duplicate_clusters = 12;
+    // super_admins lists every enabled Keycloak user carrying the
+    // px-backup-super.admin role at the moment assess ran. It is the
+    // operator's shortlist of valid --target-owner values for the
+    // following StartSwitch. The list is advisory: StartSwitch re-checks
+    // the chosen owner against Keycloak at switch time, so a user added
+    // or removed between assess and switch is handled correctly.
+    //
+    // Empty with no warning means the installation really has no Super
+    // Admin. Empty with a "super_admins_unavailable" warning means
+    // Keycloak was unreachable during assess; the operator still gets
+    // the rest of the report.
+    repeated SuperAdminInfo super_admins = 13;
+}
+
+// SuperAdminInfo is one entry in MigrationReport.super_admins. uid is
+// the Keycloak subject that MigrationRunObject.switched_by stores on
+// commit, so the operator can copy it directly into --target-owner.
+// username and email are present for display; display_name is
+// FirstName + " " + LastName with whitespace trimmed.
+message SuperAdminInfo {
+    string uid          = 1;
+    string username     = 2;
+    string email        = 3;
+    string display_name = 4;
 }
 
 // DuplicateClusterGroup names one API endpoint and the cluster_object
