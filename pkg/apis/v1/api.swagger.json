@@ -9920,6 +9920,20 @@
           },
           "description": "Namespaces from a static-list VM backup that had no matching VMs (empty ns or ARLS-filtered)."
         },
+        "cleanup_error_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "cleanup_error_reasons is the lookup table for CleanupDetails.error_reason_index.\nInterns cleanup failure messages so they are not repeated per volume. Index 0 = \"no reason\"."
+        },
+        "cleanup_dependent_backups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ObjectRef"
+          },
+          "description": "cleanup_dependent_backups is the lookup table for CleanupDetails.dependent_backup_index --\nthe backup (name+uid) owning a volume's blocker snapshot. Index 0 = \"no dependent backup\"."
+        },
         "intent_id": {
           "type": "string",
           "description": "The single Protection Intent that produced it. Still correct: one\nschedule key serves exactly one intent."
@@ -10006,6 +10020,26 @@
         "Normal"
       ],
       "default": "Invalid"
+    },
+    "BackupInfoCleanupDetails": {
+      "type": "object",
+      "properties": {
+        "dependent_snapshot_id": {
+          "type": "string",
+          "description": "dependent_snapshot_id is the id of the newer-incremental snapshot blocking\nthis volume's delete. Per-volume; empty when the volume is not blocked."
+        },
+        "error_reason_index": {
+          "type": "integer",
+          "format": "int32",
+          "description": "error_reason_index indexes into BackupInfo.cleanup_error_reasons (0 = no reason).\nInterned to avoid repeating the failure string across volumes."
+        },
+        "dependent_backup_index": {
+          "type": "integer",
+          "format": "int32",
+          "description": "dependent_backup_index indexes into BackupInfo.cleanup_dependent_backups (0 = none)\n-- the backup owning this volume's blocker snapshot. Volumes blocked by the same\nbackup share an entry; volumes on divergent chains reference different entries."
+        }
+      },
+      "description": "CleanupDetails captures per-volume garbage-collection state for the unified\ndeletion pipeline. All fields are optional."
     },
     "BackupInfoNamespaceResources": {
       "type": "object",
@@ -10185,6 +10219,19 @@
         "backup_mode": {
           "$ref": "#/definitions/VolumeBackupMode",
           "title": "Indicate backup mode - full/incr (for pxd volumes) or not supported (for other volume drivers)"
+        },
+        "cleanup_details": {
+          "$ref": "#/definitions/BackupInfoCleanupDetails",
+          "description": "cleanup_details carries per-volume GC state. Absent on volumes that\nhave not yet been picked up by the deletion sweeper."
+        },
+        "start_time": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Reconcile-observation times, not data-mover timings. Either may be\nunset, and finish_time can be set without start_time, so check both\nbefore subtracting and never substitute a zero or epoch value."
+        },
+        "finish_time": {
+          "type": "string",
+          "format": "date-time"
         }
       }
     },
@@ -10325,11 +10372,15 @@
         },
         "sync": {
           "type": "boolean",
-          "description": "sync and the sync_info are valid only in Federated PXB deployment mode.\nsync is used to trigger backup sync from the object store.\nIt is an on-demand sync, not automatic or periodic.\nNote: The sync flag will be reset by the server once the backup sync operation\nis completed for this BackupLocation. Parallel sync triggers by updating sync\nflag while another sync is in progress are not allowed."
+          "description": "sync is used to trigger a one-shot backup sync from the object store.\nValid in both Federated and Non-Federated deployment modes.\nOnly allowed on BackupLocations where sync_manual = true (Manual mode).\nRejected if sync_manual = false (Automatic BL).\nNote: The sync flag will be reset by the server once the backup sync operation\nis completed for this BackupLocation. Parallel sync triggers by updating sync\nflag while another sync is in progress are not allowed."
         },
         "sync_info": {
           "$ref": "#/definitions/BackupLocationInfoSyncInfo",
-          "description": "sync_info provides information about the sync operation including status, timing, and stats."
+          "description": "sync_info provides information about the sync operation including status, timing, and stats.\nPopulated for both Automatic and Manual BLs in both Federated and Non-Federated modes."
+        },
+        "sync_manual": {
+          "type": "boolean",
+          "description": "sync_manual controls whether this BackupLocation uses manual or automatic sync.\n- true  : Manual mode. Periodic BackupSync is skipped for this BL.\n          Syncs only occur when explicitly triggered via sync=true.\n          Valid in both Federated and Non-Federated deployment modes.\n- false : Automatic mode. Periodic BackupSync runs every 10 minutes.\n          Only valid in Non-Federated mode. In Federated mode,\n          Create or Update with sync_manual=false is rejected with InvalidArgument.\n- null (not set):\n  - Create: server defaults to sync_manual=true (Manual mode) for new BLs,\n            in both Federated and Non-Federated mode.\n  - Update: treated as no-op; the stored value is kept.\nExisting BLs created before this field existed are migrated at startup to\nfalse (Automatic) in Non-Federated mode and true (Manual) in Federated mode,\nso their sync behaviour does not change on upgrade.\nUses BoolValue wrapper to distinguish between \"not provided\" (nil) and \"explicitly set to false\"."
         },
         "s3_config": {
           "$ref": "#/definitions/S3Config"
@@ -10380,6 +10431,16 @@
         "sync_stats": {
           "$ref": "#/definitions/SyncInfoSyncStats",
           "title": "Statistics about the sync operation (timing, counts, etc.)"
+        },
+        "backups_synced": {
+          "type": "string",
+          "format": "int64",
+          "description": "Number of NEW BackupObjects imported into the datastore during the\nmost recent sync cycle. Final value on Completed answers \"was this\nsync productive?\" (0 = nothing new was on the object store).\nZeroed at the start of each new sync cycle (Pending / InProgress\ntransitions). Non-federated only; federated leaves this at 0."
+        },
+        "backups_processed": {
+          "type": "string",
+          "format": "int64",
+          "description": "Total number of backup objects enumerated during the most recent\nsync cycle. Includes new imports, already-synced skips, and\nper-object errors. Updated periodically during InProgress (every\n100 objects or 5 seconds, whichever first) so consumers can\ndistinguish \"sync progressing but nothing new\" (processed \u003e 0,\nsynced == 0) from \"sync stuck\" (neither incrementing while\nstatus = InProgress).\nZeroed at the start of each new sync cycle. Non-federated only.\nLimitation: only the most recent cycle is retained."
         }
       },
       "title": "Message for maintaining information about sync operations"
@@ -17624,6 +17685,15 @@
         "total_size": {
           "type": "string",
           "format": "uint64"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Same semantics and caveats as BackupInfo.Volume.start_time/finish_time."
+        },
+        "finish_time": {
+          "type": "string",
+          "format": "date-time"
         }
       }
     },
