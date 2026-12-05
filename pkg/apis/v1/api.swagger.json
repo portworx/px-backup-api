@@ -17419,6 +17419,10 @@
       "properties": {
         "restore": {
           "$ref": "#/definitions/RestoreObject"
+        },
+        "protection_notice": {
+          "type": "string",
+          "description": "Warns that the restored resource is new to the catalog and arrives unprotected."
         }
       },
       "title": "Define RestoreCreateResponse struct"
