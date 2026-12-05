@@ -5939,6 +5939,11 @@ message ResourceFilter {
     // say "namespaces labelled tier=gold, and VMs labelled app=db", and
     // target_kinds names kinds rather than label sets.
     map<string, string> vm_label_selector = 6;
+    // Select by the protection state a resource is in. Empty means every state.
+    repeated ProtectionState states = 7;
+    // A label selector that supports operators, for what the two maps above
+    // cannot express.
+    string advanced_resource_label_selector = 8;
 }
 
 // A named statement of where the backups of matching resources go.
