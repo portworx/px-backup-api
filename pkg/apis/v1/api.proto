@@ -6231,6 +6231,13 @@ message SLAPolicyInspectResponse { SLAPolicyObject sla_policy = 1; }
 message SLAPolicyEnumerateRequest {
     string org_id = 1;
     map<string, string> labels = 2;
+    // Substring match on the object's name, the same meaning
+    // EnumerateOptions.name_filter carries for every older object.
+    string name_filter = 3;
+    // Sort field and order. Unset sorts newest first, as the datastore does by
+    // default.
+    SortOption sort_option = 4;
+
 }
 message SLAPolicyEnumerateResponse { repeated SLAPolicyObject sla_policies = 1; }
 
@@ -6568,6 +6575,13 @@ message PlacementRuleInspectResponse { PlacementRuleObject placement_rule = 1; }
 message PlacementRuleEnumerateRequest {
     string org_id = 1;
     map<string, string> labels = 2;
+    // Substring match on the object's name, the same meaning
+    // EnumerateOptions.name_filter carries for every older object.
+    string name_filter = 3;
+    // Sort field and order. Unset sorts newest first, as the datastore does by
+    // default.
+    SortOption sort_option = 4;
+
 }
 message PlacementRuleEnumerateResponse {
     repeated PlacementRuleObject placement_rules = 1;
@@ -7370,6 +7384,16 @@ message BindingRuleEnumerateRequest {
     string org_id = 1;
     // Empty means every mode.
     repeated PlacementRuleInfo.Mode modes = 2;
+    // Label selectors for filtering, the same meaning EnumerateOptions.labels
+    // carries for every older object.
+    map<string, string> labels = 3;
+    // Substring match on the object's name, the same meaning
+    // EnumerateOptions.name_filter carries for every older object.
+    string name_filter = 4;
+    // Sort field and order. Unset sorts newest first, as the datastore does by
+    // default.
+    SortOption sort_option = 5;
+
 }
 message BindingRuleEnumerateResponse {
     repeated BindingRuleObject binding_rules = 1;
@@ -7524,6 +7548,16 @@ message ExclusionReasonTemplateInspectResponse {
 message ExclusionReasonTemplateEnumerateRequest {
     string org_id = 1;
     bool include_inactive = 2;
+    // Label selectors for filtering, the same meaning EnumerateOptions.labels
+    // carries for every older object.
+    map<string, string> labels = 3;
+    // Substring match on the object's name, the same meaning
+    // EnumerateOptions.name_filter carries for every older object.
+    string name_filter = 4;
+    // Sort field and order. Unset sorts newest first, as the datastore does by
+    // default.
+    SortOption sort_option = 5;
+
 }
 message ExclusionReasonTemplateEnumerateResponse {
     repeated ExclusionReasonTemplateObject exclusion_reason_templates = 1;
@@ -7747,6 +7781,16 @@ message AdminScopeEnumerateRequest {
     string org_id = 1;
     // Empty means every scoped identity.
     string identity_id = 2;
+    // Label selectors for filtering, the same meaning EnumerateOptions.labels
+    // carries for every older object.
+    map<string, string> labels = 3;
+    // Substring match on the object's name, the same meaning
+    // EnumerateOptions.name_filter carries for every older object.
+    string name_filter = 4;
+    // Sort field and order. Unset sorts newest first, as the datastore does by
+    // default.
+    SortOption sort_option = 5;
+
 }
 message AdminScopeEnumerateResponse {
     repeated AdminScopeObject admin_scopes = 1;
@@ -7891,6 +7935,16 @@ message DelegationRuleEnumerateRequest {
     // Empty means every delegate.
     string delegate_id = 2;
     repeated PlacementRuleInfo.Mode modes = 3;
+    // Label selectors for filtering, the same meaning EnumerateOptions.labels
+    // carries for every older object.
+    map<string, string> labels = 4;
+    // Substring match on the object's name, the same meaning
+    // EnumerateOptions.name_filter carries for every older object.
+    string name_filter = 5;
+    // Sort field and order. Unset sorts newest first, as the datastore does by
+    // default.
+    SortOption sort_option = 6;
+
 }
 message DelegationRuleEnumerateResponse {
     repeated DelegationRuleObject delegation_rules = 1;
