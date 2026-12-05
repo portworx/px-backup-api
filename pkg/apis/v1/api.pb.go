@@ -32485,7 +32485,15 @@ type ResourceCatalogUpdateRequest struct {
 	OrgId string `protobuf:"bytes,1,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
 	// The catalog resource's Kubernetes UID.
 	Uid string `protobuf:"bytes,2,opt,name=uid,proto3" json:"uid,omitempty"`
-	// Infra or higher. Clearing it means setting excluded to false.
+	// Super, Infra or App Admin, within their resource scope - journey X2.
+	// Clearing it means sending no exclusion.
+	//
+	// AN APP ADMIN MAY SET ONE, AND IT WILL NOT STOP A HIGHER TIER'S RULE.
+	// exclusionBlocksClaim compares the setter's tier against the rule
+	// owner's, so an App Admin exclusion holds against App and User rules
+	// only. A broad rule owned by Infra or Super still claims the resource,
+	// because that rule is the stronger tier's guarantee and a lower tier may
+	// not opt out of it.
 	Exclusion *AutoRuleExclusionInfo `protobuf:"bytes,3,opt,name=exclusion,proto3" json:"exclusion,omitempty"`
 }
 

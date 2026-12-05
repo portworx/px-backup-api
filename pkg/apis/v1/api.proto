@@ -6467,7 +6467,15 @@ message ResourceCatalogUpdateRequest {
     string org_id = 1;
     // The catalog resource's Kubernetes UID.
     string uid = 2;
-    // Infra or higher. Clearing it means setting excluded to false.
+    // Super, Infra or App Admin, within their resource scope - journey X2.
+    // Clearing it means sending no exclusion.
+    //
+    // AN APP ADMIN MAY SET ONE, AND IT WILL NOT STOP A HIGHER TIER'S RULE.
+    // exclusionBlocksClaim compares the setter's tier against the rule
+    // owner's, so an App Admin exclusion holds against App and User rules
+    // only. A broad rule owned by Infra or Super still claims the resource,
+    // because that rule is the stronger tier's guarantee and a lower tier may
+    // not opt out of it.
     AutoRuleExclusionInfo exclusion = 3;
 }
 message ResourceCatalogUpdateResponse {

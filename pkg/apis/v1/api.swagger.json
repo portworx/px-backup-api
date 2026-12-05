@@ -17036,7 +17036,7 @@
         },
         "exclusion": {
           "$ref": "#/definitions/AutoRuleExclusionInfo",
-          "description": "Infra or higher. Clearing it means setting excluded to false."
+          "description": "Super, Infra or App Admin, within their resource scope - journey X2.\nClearing it means sending no exclusion.\n\nAN APP ADMIN MAY SET ONE, AND IT WILL NOT STOP A HIGHER TIER'S RULE.\nexclusionBlocksClaim compares the setter's tier against the rule\nowner's, so an App Admin exclusion holds against App and User rules\nonly. A broad rule owned by Infra or Super still claims the resource,\nbecause that rule is the stronger tier's guarantee and a lower tier may\nnot opt out of it."
         }
       }
     },
