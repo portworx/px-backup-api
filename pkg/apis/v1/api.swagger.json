@@ -2711,6 +2711,32 @@
             "collectionFormat": "multi"
           },
           {
+            "name": "filter.states",
+            "description": "Select by the protection state a resource is in. Empty means every state.\n\n - NotConfigured: Discovered in the catalog; no placement applied yet.\n - Unprotected: Placement applied, so a destination is known; no Binding yet.\n - ProtectedNotInSLA: Bound, but no recovery point qualifies yet.\n - ProtectedInSLA: Bound and meeting its recoverability period.\n - Excluded: Carries an exclusion; outside the SLA denominator.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ProtectionStateInvalid",
+                "NotConfigured",
+                "Unprotected",
+                "ProtectedNotInSLA",
+                "ProtectedInSLA",
+                "Excluded"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "filter.advanced_resource_label_selector",
+            "description": "A label selector that supports operators, for what the two maps above\ncannot express.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
             "name": "enumerate_options.max_objects",
             "description": "max objects to fetch.",
             "in": "query",
@@ -16955,6 +16981,17 @@
             "type": "string"
           },
           "description": "Select VMs by the labels on the VirtualMachine itself, independently of\nthe parent. Two maps rather than one, because a single selector could not\nsay \"namespaces labelled tier=gold, and VMs labelled app=db\", and\ntarget_kinds names kinds rather than label sets."
+        },
+        "states": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ProtectionState"
+          },
+          "description": "Select by the protection state a resource is in. Empty means every state."
+        },
+        "advanced_resource_label_selector": {
+          "type": "string",
+          "description": "A label selector that supports operators, for what the two maps above\ncannot express."
         }
       },
       "description": "Which resources a rule targets. Shared by the placement rule and, later, the\nbinding rule.\n\nObject-level label selectors are rejected at validation: they choose objects\ninside a namespace, which are not resources and cannot hold an assignment."
