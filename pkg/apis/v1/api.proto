@@ -4228,6 +4228,8 @@ message RestoreCreateRequest {
 // Define RestoreCreateResponse struct
 message RestoreCreateResponse {
     RestoreObject restore = 1;
+    // Warns that the restored resource is new to the catalog and arrives unprotected.
+    string protection_notice = 2;
 }
 
 // Define RestoreUpdateRequest struct
