@@ -5738,6 +5738,13 @@ message ProtectionIntent {
     // copies. Must be greater than zero.
     uint64 retain = 18;
 
+    // Suppresses new scheduled runs for this intent alone. Only a Binding-local supplemental intent may be paused.
+    bool paused = 19;
+    // When it was paused.
+    google.protobuf.Timestamp paused_time = 20;
+    // Who paused it.
+    string paused_by = 21;
+
     // ---- the four forms, copied minus retain and incremental_count ----
 
     message IntervalPolicy {
@@ -7265,12 +7272,13 @@ message BindingUpdateRequest {
         // ONLY path that changes a baseline, and it replaces the separate
         // RebindBaseline call. Owner only.
         ActionRebindBaseline = 2;
-        // Pause or resume this one Binding. Reads the paused field and
-        // nothing else.
+        // Pause or resume this one Binding. Reads the paused field, and
+        // supplemental_intent_id when only one intent is to be paused.
         ActionPause = 3;
     }
-    // Which supplemental intent to replace. Read only under
-    // ActionUpdateSupplementalIntent.
+    // Which supplemental intent to replace under ActionUpdateSupplementalIntent,
+    // or to pause under ActionPause. Empty under ActionPause pauses the whole
+    // Binding.
     string supplemental_intent_id = 14;
     // The replacement baseline. Read only under ActionRebindBaseline.
     string sla_policy_name = 15;
