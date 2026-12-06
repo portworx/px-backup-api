@@ -14078,7 +14078,19 @@
     },
     "DelegationRuleDeleteResponse": {
       "type": "object",
-      "description": "Deleting the rule does NOT revoke what it already delegated, exactly as\ndeleting a Binding Rule leaves its Bindings intact."
+      "properties": {
+        "revoked_delegate_count": {
+          "type": "integer",
+          "format": "int32",
+          "description": "How many delegates lost access through this rule."
+        },
+        "revoked_resource_count": {
+          "type": "integer",
+          "format": "int32",
+          "description": "How many resources the rule was lending when it was deleted."
+        }
+      },
+      "description": "Deleting the rule revokes what it delegated. A delegation lives on the rule,\nso there is nothing left behind to revoke separately."
     },
     "DelegationRuleEnumerateResponse": {
       "type": "object",
