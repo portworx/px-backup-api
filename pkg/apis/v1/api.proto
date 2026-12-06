@@ -6221,7 +6221,7 @@ message SLAPolicyCreateRequest {
 message IntentCopyCount {
     // Which intent the count belongs to.
     string intent_id = 1;
-    // Runs that fit inside this intent's recoverability period.
+    // The retain count, echoed back before the policy is saved so its cost is visible.
     int32 copies_per_resource = 2;
 }
 
