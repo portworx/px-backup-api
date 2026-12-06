@@ -7988,9 +7988,14 @@ message DelegationRuleDeleteRequest {
     string name = 2;
     string uid = 3;
 }
-// Deleting the rule does NOT revoke what it already delegated, exactly as
-// deleting a Binding Rule leaves its Bindings intact.
-message DelegationRuleDeleteResponse {}
+// Deleting the rule revokes what it delegated. A delegation lives on the rule,
+// so there is nothing left behind to revoke separately.
+message DelegationRuleDeleteResponse {
+    // How many delegates lost access through this rule.
+    int32 revoked_delegate_count = 1;
+    // How many resources the rule was lending when it was deleted.
+    int32 revoked_resource_count = 2;
+}
 
 message DelegationRuleApplyRequest {
     string org_id = 1;
