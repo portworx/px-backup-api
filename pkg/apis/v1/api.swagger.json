@@ -12748,7 +12748,7 @@
         },
         "supplemental_intent_id": {
           "type": "string",
-          "description": "Which supplemental intent to replace. Read only under\nActionUpdateSupplementalIntent."
+          "description": "Which supplemental intent to replace under ActionUpdateSupplementalIntent,\nor to pause under ActionPause. Empty under ActionPause pauses the whole\nBinding."
         },
         "sla_policy_name": {
           "type": "string",
@@ -12782,7 +12782,7 @@
         "ActionPause"
       ],
       "default": "ActionUpdateSettings",
-      "description": " - ActionUpdateSettings: Hooks, capture settings and intent destinations. A Scoped App Admin\nmay call this with only pre_exec_rule_ref and post_exec_rule_ref set,\neven under an enforced baseline. This replaces\nthe separate UpdateHooks call.\n - ActionUpdateSupplementalIntent: Replace one supplemental intent, or the whole list when\nsupplemental_intent_id is empty. This replaces the\nseparate AddSupplementalIntent, RemoveSupplementalIntent and\nEditSupplementalIntent calls: an empty intent removes it.\n - ActionRebindBaseline: Replace the enforced baseline Policy/SLA. This is the\nONLY path that changes a baseline, and it replaces the separate\nRebindBaseline call. Owner only.\n - ActionPause: Pause or resume this one Binding. Reads the paused field and\nnothing else."
+      "description": " - ActionUpdateSettings: Hooks, capture settings and intent destinations. A Scoped App Admin\nmay call this with only pre_exec_rule_ref and post_exec_rule_ref set,\neven under an enforced baseline. This replaces\nthe separate UpdateHooks call.\n - ActionUpdateSupplementalIntent: Replace one supplemental intent, or the whole list when\nsupplemental_intent_id is empty. This replaces the\nseparate AddSupplementalIntent, RemoveSupplementalIntent and\nEditSupplementalIntent calls: an empty intent removes it.\n - ActionRebindBaseline: Replace the enforced baseline Policy/SLA. This is the\nONLY path that changes a baseline, and it replaces the separate\nRebindBaseline call. Owner only.\n - ActionPause: Pause or resume this one Binding. Reads the paused field, and\nsupplemental_intent_id when only one intent is to be paused."
     },
     "BindingUpdateResponse": {
       "type": "object",
@@ -16276,6 +16276,19 @@
           "type": "string",
           "format": "uint64",
           "description": "How many successful recovery points to keep for each resource under this\nintent. Counted per resource, so a member that missed a run keeps its own\ncopies. Must be greater than zero."
+        },
+        "paused": {
+          "type": "boolean",
+          "description": "Suppresses new scheduled runs for this intent alone. Only a Binding-local supplemental intent may be paused."
+        },
+        "paused_time": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When it was paused."
+        },
+        "paused_by": {
+          "type": "string",
+          "description": "Who paused it."
         }
       },
       "description": "One statement of how often a resource is captured, how long it stays\nrecoverable, and how it is captured.\n\nEmbeddable only. It sits in an SLAPolicyInfo as a baseline intent and in a\nBindingInfo as a supplemental one, so it is never a standalone object.\n\nThe four schedule forms are COPIED from SchedulePolicyInfo, keeping every\nfield name, MINUS retain and incremental_count. Both of those appear in all\nfive legacy forms and are duplicated at this level; retain is a count and\nwould sit beside a period, giving one intent two retention models."
