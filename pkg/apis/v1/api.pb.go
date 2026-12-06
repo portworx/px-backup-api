@@ -31436,7 +31436,7 @@ func (m *SLAPolicyCreateRequest) GetDryRun() bool {
 type IntentCopyCount struct {
 	// Which intent the count belongs to.
 	IntentId string `protobuf:"bytes,1,opt,name=intent_id,json=intentId,proto3" json:"intent_id,omitempty"`
-	// Runs that fit inside this intent's recoverability period.
+	// The retain count, echoed back before the policy is saved so its cost is visible.
 	CopiesPerResource int32 `protobuf:"varint,2,opt,name=copies_per_resource,json=copiesPerResource,proto3" json:"copies_per_resource,omitempty"`
 }
 

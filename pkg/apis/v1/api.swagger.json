@@ -14722,7 +14722,7 @@
         "copies_per_resource": {
           "type": "integer",
           "format": "int32",
-          "description": "Runs that fit inside this intent's recoverability period."
+          "description": "The retain count, echoed back before the policy is saved so its cost is visible."
         }
       },
       "description": "How many copies one intent keeps for one resource."
