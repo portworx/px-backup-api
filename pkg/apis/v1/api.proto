@@ -7024,6 +7024,20 @@ message RecoveryPointEnumerateResponse {
     // Set only when include_gaps was true. Derived at read time; nothing
     // stores a gap.
     repeated TimelineGap gaps = 2;
+    // Set only when this timeline is empty and an earlier resource of the same name holds the history.
+    TimelinePredecessor predecessor = 3;
+}
+
+// Points at an earlier resource of the same name that has left the cluster.
+message TimelinePredecessor {
+    // The catalog uid of the earlier resource, which its recovery points are still under.
+    string catalog_resource_uid = 1;
+    // When the earlier resource was last seen on the cluster.
+    google.protobuf.Timestamp removed_time = 2;
+    // How many recovery points the earlier resource still holds.
+    uint64 recovery_point_count = 3;
+    // When this resource was first discovered, which is where its own history starts.
+    google.protobuf.Timestamp created_time = 4;
 }
 
 message RecoveryPointInspectRequest {

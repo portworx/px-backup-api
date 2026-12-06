@@ -16725,6 +16725,10 @@
             "$ref": "#/definitions/TimelineGap"
           },
           "description": "Set only when include_gaps was true. Derived at read time; nothing\nstores a gap."
+        },
+        "predecessor": {
+          "$ref": "#/definitions/TimelinePredecessor",
+          "description": "Set only when this timeline is empty and an earlier resource of the same name holds the history."
         }
       }
     },
@@ -19300,6 +19304,31 @@
         }
       },
       "description": "A run that covered a resource and published no recovery point for it."
+    },
+    "TimelinePredecessor": {
+      "type": "object",
+      "properties": {
+        "catalog_resource_uid": {
+          "type": "string",
+          "description": "The catalog uid of the earlier resource, which its recovery points are still under."
+        },
+        "removed_time": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the earlier resource was last seen on the cluster."
+        },
+        "recovery_point_count": {
+          "type": "string",
+          "format": "uint64",
+          "description": "How many recovery points the earlier resource still holds."
+        },
+        "created_time": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When this resource was first discovered, which is where its own history starts."
+        }
+      },
+      "description": "Points at an earlier resource of the same name that has left the cluster."
     },
     "TlsConfig": {
       "type": "object",
