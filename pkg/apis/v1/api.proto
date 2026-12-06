@@ -425,6 +425,11 @@ message SchedulePolicyInfo {
     bool auto_delete = 7;
     // supports_advanced_features - this option is to indicate, whether the policy is created with advanced feature support multiday, biweekly, relative and selective monthly
     bool supports_advanced_features = 8;
+    // System-managed field (OUTPUT) - true on policies created by this release or
+    // later. An object-lock policy with managed_retention takes the retain and
+    // incremental counts from the request and rejects auto_delete. Any value set in
+    // the request is ignored.
+    bool managed_retention = 9;
 
     message IncrementalCount {
         uint64 count = 1 [ (gogoproto.jsontag) = "count" ];
@@ -851,6 +856,17 @@ message BackupLocationInfo {
     // so their sync behaviour does not change on upgrade.
     // Uses BoolValue wrapper to distinguish between "not provided" (nil) and "explicitly set to false".
     google.protobuf.BoolValue sync_manual = 16;
+    // protection_period_days is P on a location with managed_retention: the minimum
+    // number of whole days that every retained backup of its schedules, and every
+    // backup they depend on, stays locked. Required on a locked location with
+    // managed_retention: 1-90, and at most the bucket default retention minus 15.
+    // Rejected on a location without object lock and on a location without
+    // managed_retention.
+    int64 protection_period_days = 17;
+    // System-managed field (OUTPUT) - true on locations created by this release or
+    // later: px-backup renews object locks and deletes by the retain count.
+    // false on older locations. Any value set in the request is ignored.
+    bool managed_retention = 18;
 
     // Message for maintaining status of the object.
     message StatusInfo {
@@ -1056,7 +1072,10 @@ message BackupInfo {
     map<string, string> volume_snapshot_class_mapping = 37;
     // option to take backup as direct kdmp
     bool direct_kdmp = 38;
-    // this will store the timestamp, when the retention period of locked backup will be expired
+    // this will store the timestamp, when the retention period of locked backup will be expired.
+    // On a scheduled backup of a location with managed_retention, it is the date every
+    // object the backup wrote is locked at least until: its start day plus the bucket
+    // retention, then the date of each renewal.
     google.protobuf.Timestamp retention_time = 39;
     // this will store the completion time of the volumes, resources and total backup
     completionTimeInfo completion_time_info = 40;
@@ -1130,6 +1149,13 @@ message BackupInfo {
     // cleanup_dependent_backups is the lookup table for CleanupDetails.dependent_backup_index --
     // the backup (name+uid) owning a volume's blocker snapshot. Index 0 = "no dependent backup".
     repeated ObjectRef cleanup_dependent_backups = 63;
+    // System-managed field (OUTPUT) - on a scheduled backup of a location with
+    // managed_retention: the name of the retained backup whose protection includes this
+    // backup (its own name when it is retained, or "the active KDMP folder"). Empty when
+    // the backup is not protected. Only px-backup's release writes it; any value set in a
+    // request is ignored.
+    string retention_needed_by = 64;
+
     // Message for maintaining status of sync operations
     message SyncStatusInfo {
         Status status = 1;
@@ -1191,6 +1217,9 @@ message BackupInfo {
         // before subtracting and never substitute a zero or epoch value.
         google.protobuf.Timestamp start_time = 19;
         google.protobuf.Timestamp finish_time = 20;
+        // System-managed field (OUTPUT) - retention state of this volume on a location
+        // with managed_retention. Any value set in the request is ignored.
+        VolumeRetention retention = 21;
 
         message JobSecurityContext {
             int64 runAsUser = 1;
@@ -1250,6 +1279,16 @@ message BackupInfo {
             All = 1; // for All application backup
             VirtualMachine = 2; // virtualMachine for VirtualMachine specific backup
         }
+    }
+
+    // VolumeRetention is the retention state of one volume entry on a location with
+    // managed_retention. px-backup writes it; it is never read from a request.
+    message VolumeRetention {
+        // Empty for a full, and for an incremental until the parent lookup answers;
+        // otherwise the full cloudsnap ID of the parent. KDMP volumes stay empty.
+        string parent_snapshot_id = 1;
+        // The date this volume's unit was last extended to. Unset until the first renewal.
+        google.protobuf.Timestamp locked_until = 2;
     }
 
     // CleanupDetails captures per-volume garbage-collection state for the unified

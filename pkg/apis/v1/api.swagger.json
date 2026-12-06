@@ -6056,7 +6056,7 @@
         "retention_time": {
           "type": "string",
           "format": "date-time",
-          "title": "this will store the timestamp, when the retention period of locked backup will be expired"
+          "description": "this will store the timestamp, when the retention period of locked backup will be expired.\nOn a scheduled backup of a location with managed_retention, it is the date every\nobject the backup wrote is locked at least until: its start day plus the bucket\nretention, then the date of each renewal."
         },
         "completion_time_info": {
           "$ref": "#/definitions/completionTimeInfo",
@@ -6172,6 +6172,10 @@
             "$ref": "#/definitions/ObjectRef"
           },
           "description": "cleanup_dependent_backups is the lookup table for CleanupDetails.dependent_backup_index --\nthe backup (name+uid) owning a volume's blocker snapshot. Index 0 = \"no dependent backup\"."
+        },
+        "retention_needed_by": {
+          "type": "string",
+          "description": "System-managed field (OUTPUT) - on a scheduled backup of a location with\nmanaged_retention: the name of the retained backup whose protection includes this\nbackup (its own name when it is retained, or \"the active KDMP folder\"). Empty when\nthe backup is not protected. Only px-backup's release writes it; any value set in a\nrequest is ignored."
         }
       }
     },
@@ -6431,8 +6435,27 @@
         "finish_time": {
           "type": "string",
           "format": "date-time"
+        },
+        "retention": {
+          "$ref": "#/definitions/BackupInfoVolumeRetention",
+          "description": "System-managed field (OUTPUT) - retention state of this volume on a location\nwith managed_retention. Any value set in the request is ignored."
         }
       }
+    },
+    "BackupInfoVolumeRetention": {
+      "type": "object",
+      "properties": {
+        "parent_snapshot_id": {
+          "type": "string",
+          "description": "Empty for a full, and for an incremental until the parent lookup answers;\notherwise the full cloudsnap ID of the parent. KDMP volumes stay empty."
+        },
+        "locked_until": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date this volume's unit was last extended to. Unset until the first renewal."
+        }
+      },
+      "description": "VolumeRetention is the retention state of one volume entry on a location with\nmanaged_retention. px-backup writes it; it is never read from a request."
     },
     "BackupInspectResponse": {
       "type": "object",
@@ -6580,6 +6603,15 @@
         "sync_manual": {
           "type": "boolean",
           "description": "sync_manual controls whether this BackupLocation uses manual or automatic sync.\n- true  : Manual mode. Periodic BackupSync is skipped for this BL.\n          Syncs only occur when explicitly triggered via sync=true.\n          Valid in both Federated and Non-Federated deployment modes.\n- false : Automatic mode. Periodic BackupSync runs every 10 minutes.\n          Only valid in Non-Federated mode. In Federated mode,\n          Create or Update with sync_manual=false is rejected with InvalidArgument.\n- null (not set):\n  - Create: server defaults to sync_manual=true (Manual mode) for new BLs,\n            in both Federated and Non-Federated mode.\n  - Update: treated as no-op; the stored value is kept.\nExisting BLs created before this field existed are migrated at startup to\nfalse (Automatic) in Non-Federated mode and true (Manual) in Federated mode,\nso their sync behaviour does not change on upgrade.\nUses BoolValue wrapper to distinguish between \"not provided\" (nil) and \"explicitly set to false\"."
+        },
+        "protection_period_days": {
+          "type": "string",
+          "format": "int64",
+          "description": "protection_period_days is P on a location with managed_retention: the minimum\nnumber of whole days that every retained backup of its schedules, and every\nbackup they depend on, stays locked. Required on a locked location with\nmanaged_retention: 1-90, and at most the bucket default retention minus 15.\nRejected on a location without object lock and on a location without\nmanaged_retention."
+        },
+        "managed_retention": {
+          "type": "boolean",
+          "description": "System-managed field (OUTPUT) - true on locations created by this release or\nlater: px-backup renews object locks and deletes by the retain count.\nfalse on older locations. Any value set in the request is ignored."
         },
         "s3_config": {
           "$ref": "#/definitions/S3Config"
@@ -12106,6 +12138,10 @@
         "supports_advanced_features": {
           "type": "boolean",
           "title": "supports_advanced_features - this option is to indicate, whether the policy is created with advanced feature support multiday, biweekly, relative and selective monthly"
+        },
+        "managed_retention": {
+          "type": "boolean",
+          "description": "System-managed field (OUTPUT) - true on policies created by this release or\nlater. An object-lock policy with managed_retention takes the retain and\nincremental counts from the request and rejects auto_delete. Any value set in\nthe request is ignored."
         }
       }
     },
