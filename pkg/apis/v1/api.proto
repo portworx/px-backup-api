@@ -8347,6 +8347,11 @@ message MigrationReport {
     // Keycloak was unreachable during assess; the operator still gets
     // the rest of the report.
     repeated SuperAdminInfo super_admins = 13;
+    // custom_roles lists every role in the org that is not one of the
+    // px-backup default roles. A custom role reaches no resource-centric
+    // service, so its users lose protection access after the switch unless
+    // StartSwitch maps it to a default role (overrides.role_mappings).
+    repeated CustomRoleInfo custom_roles = 14;
 }
 
 // SuperAdminInfo is one entry in MigrationReport.super_admins. uid is
@@ -8414,6 +8419,36 @@ message MigrationWarning {
     string code = 3;
     string message = 4;
     map<string, string> fields = 5;
+}
+
+// CustomRoleInfo describes one custom role found by assess.
+message CustomRoleInfo {
+    string name = 1;
+    // users and groups hold the role directly in Keycloak. A role reached
+    // through a composite role is not listed.
+    repeated string users = 2;
+    repeated string groups = 3;
+    // reaches_resource_centric is true when the role's rules name any
+    // resource-centric service.
+    bool reaches_resource_centric = 4;
+    // suggested_default_role is the default role whose access is closest
+    // to the custom role's rules. Never px-backup-super.admin.
+    string suggested_default_role = 5;
+    // members_error is set when Keycloak could not be asked for members;
+    // users and groups are then empty.
+    string members_error = 6;
+}
+
+// RoleGrantResult is what the switch granted for one mapped custom role.
+message RoleGrantResult {
+    string custom_role = 1;
+    string default_role = 2;
+    // users_granted and groups_granted received default_role from the switch.
+    repeated string users_granted = 3;
+    repeated string groups_granted = 4;
+    // users_already and groups_already held default_role before the switch.
+    repeated string users_already = 5;
+    repeated string groups_already = 6;
 }
 
 message MigrationBlocker {
@@ -8484,6 +8519,11 @@ message MigrationSwitchOverrides {
     //   - When the assessment reports no duplicate groups the field is
     //     ignored.
     repeated string pick_cluster_uids = 6;
+    // role_mappings maps a custom role name to the default role its Keycloak
+    // users and groups are granted at the end of the switch. The custom role
+    // is kept. Allowed default roles: px-backup-infra.admin,
+    // px-backup-app.admin, px-backup-app.user.
+    map<string, string> role_mappings = 7;
 }
 
 message MigrationSwitchResult {
@@ -8497,6 +8537,9 @@ message MigrationSwitchResult {
     bool committed = 7;
     bool rolled_back = 8;
     string failure_msg = 9;
+    // role_grants reports, per mapped custom role, what the switch granted
+    // in Keycloak.
+    repeated RoleGrantResult role_grants = 10;
 }
 
 service ResourceCentricMigration {
