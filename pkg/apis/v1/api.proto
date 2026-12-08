@@ -604,6 +604,17 @@ message BackupScheduleInfo {
     repeated string missing_namespaces = 36;
     // Namespaces from a static-list VM backup that had no matching VMs (empty ns or ARLS-filtered).
     repeated string namespaces_without_matching_vms = 37;
+    // Resource-centric schedule key (PB-18168). Set by the server only: every
+    // schedule row a Binding can hold carries the key it executes, so a key is
+    // resolved to its row by lookup rather than by deriving a row name from
+    // it. A migrated legacy schedule keeps its own name and CR and gets the
+    // same twelve-part key a native Binding derives for identical settings.
+    // Ignored on BackupSchedule.Create and Update.
+    string schedule_key = 38;
+    // Whether a new Binding deriving schedule_key may join this schedule.
+    // False for a legacy schedule whose CR carries settings the key does not
+    // express, or whose CR lives outside the admin namespace. Server-set.
+    bool schedule_key_joinable = 39;
 
 
     message BackupType {
@@ -7127,6 +7138,12 @@ message BindingCreateRequest {
     // schedule key.
     map<string, string> label_selectors = 10;
     string advanced_resource_label_selector = 11;
+    // The intents to execute, for the migration's legacy SLA Policy only. A
+    // resource bound to it picks which migrated schedule policies it runs,
+    // the way it picked a schedule policy before the switch, and joins the
+    // migrated schedule that already runs each one when the settings match.
+    // Required for the legacy SLA Policy; refused for any other.
+    repeated string intent_ids = 12;
 }
 message BindingCreateResponse {
     repeated ObjectRef created = 1;
@@ -8402,6 +8419,10 @@ message MigrationWarning {
 message MigrationBlocker {
     string code = 1;
     string message = 2;
+    // fields carries the blocker's details in machine-readable form, for
+    // example the namespace, cluster and backup locations of a
+    // namespace_multiple_backup_locations blocker.
+    map<string, string> fields = 3;
 }
 
 // MigrationSwitchOverrides carries the customer's answers to the warnings

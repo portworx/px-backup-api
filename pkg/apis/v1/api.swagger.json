@@ -11732,6 +11732,14 @@
             "type": "string"
           },
           "description": "Namespaces from a static-list VM backup that had no matching VMs (empty ns or ARLS-filtered)."
+        },
+        "schedule_key": {
+          "type": "string",
+          "description": "Resource-centric schedule key (PB-18168). Set by the server only: every\nschedule row a Binding can hold carries the key it executes, so a key is\nresolved to its row by lookup rather than by deriving a row name from\nit. A migrated legacy schedule keeps its own name and CR and gets the\nsame twelve-part key a native Binding derives for identical settings.\nIgnored on BackupSchedule.Create and Update."
+        },
+        "schedule_key_joinable": {
+          "type": "boolean",
+          "description": "Whether a new Binding deriving schedule_key may join this schedule.\nFalse for a legacy schedule whose CR carries settings the key does not\nexpress, or whose CR lives outside the admin namespace. Server-set."
         }
       }
     },
@@ -12191,6 +12199,13 @@
         },
         "advanced_resource_label_selector": {
           "type": "string"
+        },
+        "intent_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The intents to execute, for the migration's legacy SLA Policy only. A\nresource bound to it picks which migrated schedule policies it runs,\nthe way it picked a schedule policy before the switch, and joins the\nmigrated schedule that already runs each one when the settings match.\nRequired for the legacy SLA Policy; refused for any other."
         }
       },
       "description": "Create is create-if-absent. It fails when the resource has no placement,\nbecause then there is nowhere to send the backups, and there is no override\nfor any tier."
@@ -15343,6 +15358,13 @@
         },
         "message": {
           "type": "string"
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "fields carries the blocker's details in machine-readable form, for\nexample the namespace, cluster and backup locations of a\nnamespace_multiple_backup_locations blocker."
         }
       }
     },
