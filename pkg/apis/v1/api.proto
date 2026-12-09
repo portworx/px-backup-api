@@ -8088,18 +8088,21 @@ service DelegationRule {
 }
 
 // ---------------------------------------------------------------------------
-// DriftEvent service. Read only.
+// Drift. Reported as Prometheus metrics. There is no service and no object.
 //
-// One immutable row per rule, resource, cycle and evaluation time.
+// Drift is published as the gauge pxbackup_rc_drift, one series per drifted
+// resource, cleared when the resource matches its rule again. An alert rule
+// turns that into a notification through the usual Alertmanager path.
 //
-// This is a projection of successfully ingested Prometheus records, not a
-// guaranteed complete transaction log. It is therefore NOT a durable audit
-// trail, and a caller must not assume completeness. The contract
-// is the same either way: whether the server backs this with a collection or
-// with a metrics query is an implementation choice.
+// The message below is kept because it names the facts a drift report carries,
+// and those names are the metric's labels. Two fields must NEVER become
+// labels: cycle_id and evaluation_time both change on every pass, so a label
+// for either would create a new time series every pass and never release it.
+// Prometheus stamps every sample with its own time, which is what
+// evaluation_time was for.
 //
-// An event cannot be accepted, ignored, acknowledged or resolved. There is
-// deliberately no Update, no Delete and no acknowledge call.
+// A drift report cannot be accepted, ignored, acknowledged or resolved. It
+// clears when the condition clears, and not before.
 // ---------------------------------------------------------------------------
 
 message DriftEventInfo {
@@ -8109,13 +8112,15 @@ message DriftEventInfo {
     OwnerTier rule_owner_tier = 3;
     ObjectRef resource_ref = 4;
 
-    // Groups every event produced by one evaluation pass.
+    // Groups every report produced by one evaluation pass. Never a label.
     string cycle_id = 5;
+    // When the pass ran. Never a label; a sample carries its own time.
     google.protobuf.Timestamp evaluation_time = 6;
     Phase phase = 7;
 
+    // Only DepartedScope and FailedNoPlacement raise an alert. The rest count.
     ClaimOutcome outcome = 8;
-    // Human detail. Prefer `outcome` for any decision.
+    // Short reason text. Prefer `outcome` for any decision.
     string reason_detail = 9;
 
     ProtectionState pre_state = 10;
@@ -8136,57 +8141,6 @@ message DriftEventInfo {
         BindingPhase = 2;
         DelegationPhase = 3;
         DriftPhase = 4;
-    }
-}
-
-message DriftEventObject {
-    Metadata metadata = 1
-        [ (gogoproto.jsontag) = "metadata", (gogoproto.embed) = true ];
-    DriftEventInfo drift_event_info = 2 [ (gogoproto.embed) = true ];
-}
-
-message DriftEventEnumerateRequest {
-    string org_id = 1;
-    // Any combination. Empty means no filter on that dimension.
-    ObjectRef rule_ref = 2;
-    string resource_uid = 3;
-    string cycle_id = 4;
-    repeated ClaimOutcome outcomes = 5;
-    google.protobuf.Timestamp from_time = 6;
-    google.protobuf.Timestamp to_time = 7;
-    int32 page_size = 8;
-    string page_token = 9;
-
-    // Paging and the common filters, the same shape every other enumerate in
-    // this API uses. One row per rule, resource, cycle and evaluation time.
-    EnumerateOptions enumerate_options = 10 [ (gogoproto.embed) = true ];
-}
-message DriftEventEnumerateResponse {
-    repeated DriftEventObject drift_events = 1;
-    string next_page_token = 2;
-    // True when the backing projection may have dropped records, so the caller
-    // does not present an incomplete list as complete.
-    bool may_be_incomplete = 3;
-}
-
-message DriftEventInspectRequest {
-    string org_id = 1;
-    string uid = 2;
-}
-message DriftEventInspectResponse { DriftEventObject drift_event = 1; }
-
-service DriftEvent {
-    rpc Enumerate(DriftEventEnumerateRequest)
-        returns (DriftEventEnumerateResponse) {
-        option (google.api.http) = {
-            get : "/v1/driftevent/{org_id}"
-        };
-    }
-
-    rpc Inspect(DriftEventInspectRequest) returns (DriftEventInspectResponse) {
-        option (google.api.http) = {
-            get : "/v1/driftevent/{org_id}/{uid}"
-        };
     }
 }
 
