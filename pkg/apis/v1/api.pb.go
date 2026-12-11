@@ -29563,9 +29563,9 @@ type ProtectionIntent struct {
 	// Creator. Only the creator may edit a supplemental intent.
 	Owner     string    `protobuf:"bytes,15,opt,name=owner,proto3" json:"owner,omitempty"`
 	OwnerTier OwnerTier `protobuf:"varint,16,opt,name=owner_tier,json=ownerTier,proto3,enum=OwnerTier" json:"owner_tier,omitempty"`
-	// How many successful recovery points to keep for each resource under this
-	// intent. Counted per resource, so a member that missed a run keeps its own
-	// copies. Must be greater than zero.
+	// How many successful runs of this intent to keep. stork prunes whole
+	// runs, so a member that missed one holds one point fewer. Must be
+	// greater than zero.
 	Retain uint64 `protobuf:"varint,18,opt,name=retain,proto3" json:"retain,omitempty"`
 	// Suppresses new scheduled runs for this intent alone. Only a Binding-local supplemental intent may be paused.
 	Paused bool `protobuf:"varint,19,opt,name=paused,proto3" json:"paused,omitempty"`
