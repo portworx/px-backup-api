@@ -15875,7 +15875,7 @@
         "retain": {
           "type": "string",
           "format": "uint64",
-          "description": "How many successful recovery points to keep for each resource under this\nintent. Counted per resource, so a member that missed a run keeps its own\ncopies. Must be greater than zero."
+          "description": "How many successful runs of this intent to keep. stork prunes whole\nruns, so a member that missed one holds one point fewer. Must be\ngreater than zero."
         },
         "paused": {
           "type": "boolean",

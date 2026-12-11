@@ -5733,9 +5733,9 @@ message ProtectionIntent {
     reserved 17;
     reserved "minimum_retention_period";
 
-    // How many successful recovery points to keep for each resource under this
-    // intent. Counted per resource, so a member that missed a run keeps its own
-    // copies. Must be greater than zero.
+    // How many successful runs of this intent to keep. stork prunes whole
+    // runs, so a member that missed one holds one point fewer. Must be
+    // greater than zero.
     uint64 retain = 18;
 
     // Suppresses new scheduled runs for this intent alone. Only a Binding-local supplemental intent may be paused.
