@@ -15604,9 +15604,17 @@
           "type": "string",
           "format": "date-time",
           "description": "last_heartbeat is written by the background runner every few seconds\nwhile phase is assess_running or switch_running. The startup sweeper\nuses it to flip rows left stranded by a pod restart into _failed with\nerror=\"server restarted\"."
+        },
+        "current_step": {
+          "type": "string",
+          "description": "current_step names the switch step running now, or last run, for\nexample \"5. placement assignments + bindings\". Recovery reads it to\nreport where an interrupted switch stopped."
+        },
+        "rollback_error": {
+          "type": "string",
+          "description": "rollback_error is the last error an undo of this run hit. Set while\nphase is switch_rolling_back; the undo is retried until it clears."
         }
       },
-      "description": "MigrationRunInfo carries the lifecycle, inputs and outputs of one run.\n\nphase is the state machine:\n\n    assess_pending  ──► assess_running  ──► assess_complete\n                                       └──► assess_failed\n    assess_complete ──► switch_pending ──► switch_running ──► switch_complete\n                                                          └──► switch_failed\n\nOnly one row per org may hold phase in {switch_pending, switch_running} at\na time; StartSwitch enforces that."
+      "description": "MigrationRunInfo carries the lifecycle, inputs and outputs of one run.\n\nphase is the state machine:\n\n    assess_pending  ──► assess_running  ──► assess_complete\n                                       └──► assess_failed\n    assess_complete ──► switch_pending ──► switch_running ──► switch_committing ──► switch_complete\n                                                      └──► switch_rolling_back ──► switch_failed\n\nswitch_committing is the commit point. Before it, every write the switch\nmade is undone from the run's MigrationJournalObject rows on failure, panic\nor restart (switch_rolling_back until that finishes). From it on, the\nswitch is never undone: the remaining steps are retried until done.\n\nOnly one row per org may hold phase in {switch_pending, switch_running,\nswitch_committing, switch_rolling_back} at a time; StartSwitch enforces that."
     },
     "MigrationRunObject": {
       "type": "object",

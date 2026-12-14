@@ -8226,11 +8226,16 @@ message MigrationRunObject {
 //
 //     assess_pending  ──► assess_running  ──► assess_complete
 //                                        └──► assess_failed
-//     assess_complete ──► switch_pending ──► switch_running ──► switch_complete
-//                                                           └──► switch_failed
+//     assess_complete ──► switch_pending ──► switch_running ──► switch_committing ──► switch_complete
+//                                                       └──► switch_rolling_back ──► switch_failed
 //
-// Only one row per org may hold phase in {switch_pending, switch_running} at
-// a time; StartSwitch enforces that.
+// switch_committing is the commit point. Before it, every write the switch
+// made is undone from the run's MigrationJournalObject rows on failure, panic
+// or restart (switch_rolling_back until that finishes). From it on, the
+// switch is never undone: the remaining steps are retried until done.
+//
+// Only one row per org may hold phase in {switch_pending, switch_running,
+// switch_committing, switch_rolling_back} at a time; StartSwitch enforces that.
 message MigrationRunInfo {
     // phase names the current lifecycle state. See the state machine above.
     string phase = 1;
@@ -8275,6 +8280,47 @@ message MigrationRunInfo {
     // uses it to flip rows left stranded by a pod restart into _failed with
     // error="server restarted".
     google.protobuf.Timestamp last_heartbeat = 14;
+
+    // current_step names the switch step running now, or last run, for
+    // example "5. placement assignments + bindings". Recovery reads it to
+    // report where an interrupted switch stopped.
+    string current_step = 15;
+
+    // rollback_error is the last error an undo of this run hit. Set while
+    // phase is switch_rolling_back; the undo is retried until it clears.
+    string rollback_error = 16;
+}
+
+// MigrationJournalObject is one entry of a switch's undo record. The switch
+// writes it BEFORE the write it describes, so a run that stops anywhere can be
+// undone from these rows alone: an entry whose write never happened undoes to
+// nothing.
+//
+// Metadata.name is "<run_uid>-<seq>", zero-padded so names sort by seq.
+message MigrationJournalObject {
+    Metadata metadata = 1
+        [ (gogoproto.jsontag) = "metadata", (gogoproto.embed) = true ];
+    MigrationJournalInfo migration_journal_info = 2 [ (gogoproto.embed) = true ];
+}
+
+// MigrationJournalInfo describes one write of a switch and how to undo it.
+message MigrationJournalInfo {
+    // run_uid is the MigrationRunObject the entry belongs to.
+    string run_uid = 1;
+    // seq orders the entries of one run. Undo walks them in reverse.
+    int64 seq = 2;
+    // kind names the write, and so the undo: for example "binding",
+    // "assignment", "schedule_key", "backup_coverage".
+    string kind = 3;
+    // target_name and target_uid address the row written.
+    string target_name = 4;
+    string target_uid = 5;
+    // prev_values holds what an in-place update overwrote, so the undo can
+    // put it back. Empty for a create, whose undo is a delete.
+    map<string, string> prev_values = 6;
+    // undone is set once the undo has run, so an interrupted undo resumes
+    // where it stopped.
+    bool undone = 7;
 }
 
 message StartAssessRequest {
