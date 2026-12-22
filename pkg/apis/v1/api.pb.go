@@ -3121,9 +3121,6 @@ type CloudCredentialInfo struct {
 	// (create a new credential instead). Enforced by the server, which
 	// rejects an Update whose type differs from the stored value.
 	Type CloudCredentialInfo_Type `protobuf:"varint,1,opt,name=type,proto3,enum=CloudCredentialInfo_Type" json:"type,omitempty"`
-	// Editable. Must match `type`; send the complete config for that
-	// provider back on Update, not just the changed values.
-	//
 	// Types that are valid to be assigned to Config:
 	//	*CloudCredentialInfo_AwsConfig
 	//	*CloudCredentialInfo_AzureConfig
@@ -6195,10 +6192,6 @@ type BackupInfo struct {
 	VirtualMachineResources []*VirtualMachineResourceInfo `protobuf:"bytes,52,rep,name=virtual_machine_resources,json=virtualMachineResources,proto3" json:"virtual_machine_resources,omitempty"`
 	// to capture namespaces that were missing when the backup was initiated
 	MissingNamespaces []string `protobuf:"bytes,53,rep,name=missing_namespaces,json=missingNamespaces,proto3" json:"missing_namespaces,omitempty"`
-	// New resource representation using oneof for different resource types
-	// In case of VM backup, vm_resources will be used.
-	// In case of Namespace backup, namespace_resources will be used.
-	//
 	// Types that are valid to be assigned to ResourceRepresentation:
 	//
 	//	*BackupInfo_VmResources
@@ -14944,9 +14937,6 @@ type ReceiverInfo struct {
 	// different type does not change this receiver's type in place; it
 	// targets a different receiver (or matches none) instead.
 	Type ReceiverInfo_Type `protobuf:"varint,1,opt,name=type,proto3,enum=ReceiverInfo_Type" json:"type,omitempty"`
-	// Editable. Must match `type`; send the complete config for that type
-	// back on Update, not just the changed values.
-	//
 	// Types that are valid to be assigned to Config:
 	//
 	//	*ReceiverInfo_EmailConfig
@@ -19152,8 +19142,6 @@ func (m *BackupResourceDetailGetRequest) GetSyncNamespacesOnly() bool {
 
 // Filter to apply on resources
 type BackupResourceDetailGetRequest_Filter struct {
-	// resource filter
-	//
 	// Types that are valid to be assigned to ResourceFilter:
 	//
 	//	*BackupResourceDetailGetRequest_Filter_NamespaceFilter
@@ -20411,8 +20399,6 @@ func (m *RestoreResourceDetailGetRequest) GetFilter() *RestoreResourceDetailGetR
 
 // Filter to apply on resources
 type RestoreResourceDetailGetRequest_Filter struct {
-	// Resource filter — either by namespace or by virtual machine, not both.
-	//
 	// Types that are valid to be assigned to ResourceFilter:
 	//
 	//	*RestoreResourceDetailGetRequest_Filter_NamespaceFilter
@@ -21109,8 +21095,6 @@ func (m *RestoreCreateRequest) GetTargetNamespacePrefix() string {
 
 // Filter to apply on resources
 type RestoreCreateRequest_Filter struct {
-	// resource filter
-	//
 	// Types that are valid to be assigned to ResourceFilter:
 	//
 	//	*RestoreCreateRequest_Filter_NamespaceFilter

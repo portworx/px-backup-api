@@ -6185,10 +6185,20 @@
           "title": "to capture namespaces that were missing when the backup was initiated"
         },
         "vm_resources": {
-          "$ref": "#/definitions/BackupInfoVirtualMachineResources"
+          "description": "New resource representation used in case of VM backup.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/BackupInfoVirtualMachineResources"
+            }
+          ]
         },
         "namespace_resources": {
-          "$ref": "#/definitions/BackupInfoNamespaceResources"
+          "description": "New resource representation used in case of Namespace backup.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/BackupInfoNamespaceResources"
+            }
+          ]
         },
         "resources_sync_status_info": {
           "title": "resources sync status information",
@@ -6971,10 +6981,20 @@
       "type": "object",
       "properties": {
         "namespace_filter": {
-          "$ref": "#/definitions/NamespaceFilter"
+          "description": "Filter by namespace.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/NamespaceFilter"
+            }
+          ]
         },
         "virtual_machine_filter": {
-          "$ref": "#/definitions/VirtualMachineFilter"
+          "description": "Filter by virtual machine.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/VirtualMachineFilter"
+            }
+          ]
         },
         "status": {
           "type": "array",
@@ -8352,19 +8372,44 @@
           ]
         },
         "aws_config": {
-          "$ref": "#/definitions/AWSConfig"
+          "description": "Editable. Must match type (AWS); send the complete config back on Update.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/AWSConfig"
+            }
+          ]
         },
         "azure_config": {
-          "$ref": "#/definitions/AzureConfig"
+          "description": "Editable. Must match type (Azure); send the complete config back on Update.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/AzureConfig"
+            }
+          ]
         },
         "google_config": {
-          "$ref": "#/definitions/GoogleConfig"
+          "description": "Editable. Must match type (Google); send the complete config back on Update.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/GoogleConfig"
+            }
+          ]
         },
         "ibm_config": {
-          "$ref": "#/definitions/IBMConfig"
+          "description": "Editable. Must match type (IBM); send the complete config back on Update.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/IBMConfig"
+            }
+          ]
         },
         "rancher_config": {
-          "$ref": "#/definitions/RancherConfig"
+          "description": "Editable. Must match type (Rancher); send the complete config back on Update.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/RancherConfig"
+            }
+          ]
         }
       }
     },
@@ -10809,7 +10854,12 @@
           ]
         },
         "email_config": {
-          "$ref": "#/definitions/EmailConfig"
+          "description": "Editable. Must match type (EMAIL); send the complete config back on Update.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/EmailConfig"
+            }
+          ]
         }
       }
     },
@@ -11375,10 +11425,20 @@
       "type": "object",
       "properties": {
         "namespace_filter": {
-          "$ref": "#/definitions/NamespaceFilter"
+          "description": "Filter by namespace.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/NamespaceFilter"
+            }
+          ]
         },
         "virtual_machine_filter": {
-          "$ref": "#/definitions/VirtualMachineFilter"
+          "description": "Filter by virtual machine.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/VirtualMachineFilter"
+            }
+          ]
         }
       },
       "title": "Filter to apply on resources"
@@ -12046,10 +12106,20 @@
       "type": "object",
       "properties": {
         "namespace_filter": {
-          "$ref": "#/definitions/NamespaceFilter"
+          "description": "Filter by namespace. Not to be set together with virtual_machine_filter.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/NamespaceFilter"
+            }
+          ]
         },
         "virtual_machine_filter": {
-          "$ref": "#/definitions/VirtualMachineRestoreFilter"
+          "description": "Filter by virtual machine. Not to be set together with namespace_filter.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/VirtualMachineRestoreFilter"
+            }
+          ]
         },
         "status": {
           "type": "array",
