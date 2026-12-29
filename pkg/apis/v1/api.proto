@@ -368,13 +368,16 @@ message CloudCredentialInfo {
         Rancher = 5;
     }
 
-    // Editable. Must match `type`; send the complete config for that
-    // provider back on Update, not just the changed values.
     oneof config {
+        // Editable. Must match type (AWS); send the complete config back on Update.
         AWSConfig aws_config = 100;
+        // Editable. Must match type (Azure); send the complete config back on Update.
         AzureConfig azure_config = 101;
+        // Editable. Must match type (Google); send the complete config back on Update.
         GoogleConfig google_config = 102;
+        // Editable. Must match type (IBM); send the complete config back on Update.
         IBMConfig ibm_config = 103;
+        // Editable. Must match type (Rancher); send the complete config back on Update.
         RancherConfig rancher_config = 104;
     }
 }
@@ -1091,11 +1094,10 @@ message BackupInfo {
    // to capture namespaces that were missing when the backup was initiated
     repeated string missing_namespaces = 53;
 
-    // New resource representation using oneof for different resource types
-    // In case of VM backup, vm_resources will be used.
-    // In case of Namespace backup, namespace_resources will be used.
     oneof resource_representation {
+        // New resource representation used in case of VM backup.
         VirtualMachineResources vm_resources = 54;
+        // New resource representation used in case of Namespace backup.
         NamespaceResources namespace_resources = 55;
     }
 
@@ -2857,9 +2859,8 @@ message ReceiverInfo {
         EMAIL = 1;
     }
 
-    // Editable. Must match `type`; send the complete config for that type
-    // back on Update, not just the changed values.
     oneof config {
+        // Editable. Must match type (EMAIL); send the complete config back on Update.
         EmailConfig email_config = 100;
     }
 }
@@ -3715,9 +3716,10 @@ message BackupResourceDetailGetRequest {
     Filter filter = 4;
     // Filter to apply on resources
     message Filter {
-        // resource filter
         oneof resource_filter {
+            // Filter by namespace.
             NamespaceFilter namespace_filter = 1;
+            // Filter by virtual machine.
             VirtualMachineFilter virtual_machine_filter = 2;
         }
         // filter based on the status.
@@ -3904,9 +3906,10 @@ message RestoreResourceDetailGetRequest {
 
     // Filter to apply on resources
     message Filter {
-        // Resource filter — either by namespace or by virtual machine, not both.
         oneof resource_filter {
+            // Filter by namespace. Not to be set together with virtual_machine_filter.
             NamespaceFilter namespace_filter = 1;
+            // Filter by virtual machine. Not to be set together with namespace_filter.
             VirtualMachineRestoreFilter virtual_machine_filter = 2;
         }
         // Status filter, e.g. {"Failed"} to fetch only failed entries.
@@ -4023,18 +4026,18 @@ message RestoreCRDownloadLocationResponse {
     // to read.
     BackupLocationInfo.Type backend_type = 1;
 
-    // Access details -- exactly one of `signed_url` or `nfs_location` is
-    // populated, determined by backend_type. Structuring the URL and
-    // its expiry as a nested SignedURLLocation (rather than flat fields
-    // on this message) makes it architecturally impossible for
-    // `expires_at` to appear in an NFS response -- avoiding the
-    // proto3 Timestamp-defaults-to-1970 leakage pitfall.
+    // Structuring the URL and its expiry as a nested SignedURLLocation
+    // (rather than flat fields on this message) makes it architecturally
+    // impossible for `expires_at` to appear in an NFS response -- avoiding
+    // the proto3 Timestamp-defaults-to-1970 leakage pitfall.
     oneof location {
         // S3 / Azure / Google -- pre-signed URL + expiry bundle.
+        // Not set together with nfs_location; determined by backend_type.
         SignedURLLocation signed_url = 2;
 
         // NFS -- server + path metadata. Client mounts the export and
         // reads <export_path>/<file_path> after mount.
+        // Not set together with signed_url; determined by backend_type.
         NFSLocation nfs_location = 3;
     }
 }
@@ -4124,9 +4127,10 @@ message RestoreCreateRequest {
 
     // Filter to apply on resources
     message Filter {
-        // resource filter
         oneof resource_filter {
+            // Filter by namespace.
             NamespaceFilter namespace_filter = 1;
+            // Filter by virtual machine.
             VirtualMachineFilter virtual_machine_filter = 2;
         }
     }
@@ -5110,7 +5114,6 @@ message ClusterDiscoverySettings {
 message ClusterDiscoveryConfigInfo {
     // Type of discovery configuration.
     ClusterDiscoveryConfigType type = 1;
-    // Type-specific configuration. Only one should be set based on the type field.
     oneof config {
         // Configuration for Gardener Shoot cluster discovery.
         ShootDiscoveryConfigInfo shoot_config = 2;
