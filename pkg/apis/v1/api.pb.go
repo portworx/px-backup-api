@@ -3121,9 +3121,6 @@ type CloudCredentialInfo struct {
 	// (create a new credential instead). Enforced by the server, which
 	// rejects an Update whose type differs from the stored value.
 	Type CloudCredentialInfo_Type `protobuf:"varint,1,opt,name=type,proto3,enum=CloudCredentialInfo_Type" json:"type,omitempty"`
-	// Editable. Must match `type`; send the complete config for that
-	// provider back on Update, not just the changed values.
-	//
 	// Types that are valid to be assigned to Config:
 	//	*CloudCredentialInfo_AwsConfig
 	//	*CloudCredentialInfo_AzureConfig
@@ -6195,10 +6192,6 @@ type BackupInfo struct {
 	VirtualMachineResources []*VirtualMachineResourceInfo `protobuf:"bytes,52,rep,name=virtual_machine_resources,json=virtualMachineResources,proto3" json:"virtual_machine_resources,omitempty"`
 	// to capture namespaces that were missing when the backup was initiated
 	MissingNamespaces []string `protobuf:"bytes,53,rep,name=missing_namespaces,json=missingNamespaces,proto3" json:"missing_namespaces,omitempty"`
-	// New resource representation using oneof for different resource types
-	// In case of VM backup, vm_resources will be used.
-	// In case of Namespace backup, namespace_resources will be used.
-	//
 	// Types that are valid to be assigned to ResourceRepresentation:
 	//
 	//	*BackupInfo_VmResources
@@ -14944,9 +14937,6 @@ type ReceiverInfo struct {
 	// different type does not change this receiver's type in place; it
 	// targets a different receiver (or matches none) instead.
 	Type ReceiverInfo_Type `protobuf:"varint,1,opt,name=type,proto3,enum=ReceiverInfo_Type" json:"type,omitempty"`
-	// Editable. Must match `type`; send the complete config for that type
-	// back on Update, not just the changed values.
-	//
 	// Types that are valid to be assigned to Config:
 	//
 	//	*ReceiverInfo_EmailConfig
@@ -19152,8 +19142,6 @@ func (m *BackupResourceDetailGetRequest) GetSyncNamespacesOnly() bool {
 
 // Filter to apply on resources
 type BackupResourceDetailGetRequest_Filter struct {
-	// resource filter
-	//
 	// Types that are valid to be assigned to ResourceFilter:
 	//
 	//	*BackupResourceDetailGetRequest_Filter_NamespaceFilter
@@ -20411,8 +20399,6 @@ func (m *RestoreResourceDetailGetRequest) GetFilter() *RestoreResourceDetailGetR
 
 // Filter to apply on resources
 type RestoreResourceDetailGetRequest_Filter struct {
-	// Resource filter — either by namespace or by virtual machine, not both.
-	//
 	// Types that are valid to be assigned to ResourceFilter:
 	//
 	//	*RestoreResourceDetailGetRequest_Filter_NamespaceFilter
@@ -20657,12 +20643,10 @@ type RestoreCRDownloadLocationResponse struct {
 	// the right access method AND to know which `location` oneof field
 	// to read.
 	BackendType BackupLocationInfo_Type `protobuf:"varint,1,opt,name=backend_type,json=backendType,proto3,enum=BackupLocationInfo_Type" json:"backend_type,omitempty"`
-	// Access details -- exactly one of `signed_url` or `nfs_location` is
-	// populated, determined by backend_type. Structuring the URL and
-	// its expiry as a nested SignedURLLocation (rather than flat fields
-	// on this message) makes it architecturally impossible for
-	// `expires_at` to appear in an NFS response -- avoiding the
-	// proto3 Timestamp-defaults-to-1970 leakage pitfall.
+	// Structuring the URL and its expiry as a nested SignedURLLocation
+	// (rather than flat fields on this message) makes it architecturally
+	// impossible for `expires_at` to appear in an NFS response -- avoiding
+	// the proto3 Timestamp-defaults-to-1970 leakage pitfall.
 	//
 	// Types that are valid to be assigned to Location:
 	//
@@ -21109,8 +21093,6 @@ func (m *RestoreCreateRequest) GetTargetNamespacePrefix() string {
 
 // Filter to apply on resources
 type RestoreCreateRequest_Filter struct {
-	// resource filter
-	//
 	// Types that are valid to be assigned to ResourceFilter:
 	//
 	//	*RestoreCreateRequest_Filter_NamespaceFilter
@@ -26683,8 +26665,6 @@ func (m *ClusterDiscoverySettings_AutoDiscoverFrequency) GetMinutes() uint32 {
 type ClusterDiscoveryConfigInfo struct {
 	// Type of discovery configuration.
 	Type ClusterDiscoveryConfigType `protobuf:"varint,1,opt,name=type,proto3,enum=ClusterDiscoveryConfigType" json:"type,omitempty"`
-	// Type-specific configuration. Only one should be set based on the type field.
-	//
 	// Types that are valid to be assigned to Config:
 	//
 	//	*ClusterDiscoveryConfigInfo_ShootConfig
