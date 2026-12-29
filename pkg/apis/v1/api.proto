@@ -4026,18 +4026,18 @@ message RestoreCRDownloadLocationResponse {
     // to read.
     BackupLocationInfo.Type backend_type = 1;
 
-    // Access details -- exactly one of `signed_url` or `nfs_location` is
-    // populated, determined by backend_type. Structuring the URL and
-    // its expiry as a nested SignedURLLocation (rather than flat fields
-    // on this message) makes it architecturally impossible for
-    // `expires_at` to appear in an NFS response -- avoiding the
-    // proto3 Timestamp-defaults-to-1970 leakage pitfall.
+    // Structuring the URL and its expiry as a nested SignedURLLocation
+    // (rather than flat fields on this message) makes it architecturally
+    // impossible for `expires_at` to appear in an NFS response -- avoiding
+    // the proto3 Timestamp-defaults-to-1970 leakage pitfall.
     oneof location {
         // S3 / Azure / Google -- pre-signed URL + expiry bundle.
+        // Not set together with nfs_location; determined by backend_type.
         SignedURLLocation signed_url = 2;
 
         // NFS -- server + path metadata. Client mounts the export and
         // reads <export_path>/<file_path> after mount.
+        // Not set together with signed_url; determined by backend_type.
         NFSLocation nfs_location = 3;
     }
 }
@@ -5114,7 +5114,6 @@ message ClusterDiscoverySettings {
 message ClusterDiscoveryConfigInfo {
     // Type of discovery configuration.
     ClusterDiscoveryConfigType type = 1;
-    // Type-specific configuration. Only one should be set based on the type field.
     oneof config {
         // Configuration for Gardener Shoot cluster discovery.
         ShootDiscoveryConfigInfo shoot_config = 2;

@@ -11261,7 +11261,7 @@
           ]
         },
         "signed_url": {
-          "description": "S3 / Azure / Google -- pre-signed URL + expiry bundle.",
+          "description": "S3 / Azure / Google -- pre-signed URL + expiry bundle.\nNot set together with nfs_location; determined by backend_type.",
           "allOf": [
             {
               "$ref": "#/definitions/SignedURLLocation"
@@ -11269,7 +11269,7 @@
           ]
         },
         "nfs_location": {
-          "description": "NFS -- server + path metadata. Client mounts the export and\nreads \u003cexport_path\u003e/\u003cfile_path\u003e after mount.",
+          "description": "NFS -- server + path metadata. Client mounts the export and\nreads \u003cexport_path\u003e/\u003cfile_path\u003e after mount.\nNot set together with signed_url; determined by backend_type.",
           "allOf": [
             {
               "$ref": "#/definitions/NFSLocation"

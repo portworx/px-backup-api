@@ -20643,12 +20643,10 @@ type RestoreCRDownloadLocationResponse struct {
 	// the right access method AND to know which `location` oneof field
 	// to read.
 	BackendType BackupLocationInfo_Type `protobuf:"varint,1,opt,name=backend_type,json=backendType,proto3,enum=BackupLocationInfo_Type" json:"backend_type,omitempty"`
-	// Access details -- exactly one of `signed_url` or `nfs_location` is
-	// populated, determined by backend_type. Structuring the URL and
-	// its expiry as a nested SignedURLLocation (rather than flat fields
-	// on this message) makes it architecturally impossible for
-	// `expires_at` to appear in an NFS response -- avoiding the
-	// proto3 Timestamp-defaults-to-1970 leakage pitfall.
+	// Structuring the URL and its expiry as a nested SignedURLLocation
+	// (rather than flat fields on this message) makes it architecturally
+	// impossible for `expires_at` to appear in an NFS response -- avoiding
+	// the proto3 Timestamp-defaults-to-1970 leakage pitfall.
 	//
 	// Types that are valid to be assigned to Location:
 	//
@@ -26667,8 +26665,6 @@ func (m *ClusterDiscoverySettings_AutoDiscoverFrequency) GetMinutes() uint32 {
 type ClusterDiscoveryConfigInfo struct {
 	// Type of discovery configuration.
 	Type ClusterDiscoveryConfigType `protobuf:"varint,1,opt,name=type,proto3,enum=ClusterDiscoveryConfigType" json:"type,omitempty"`
-	// Type-specific configuration. Only one should be set based on the type field.
-	//
 	// Types that are valid to be assigned to Config:
 	//
 	//	*ClusterDiscoveryConfigInfo_ShootConfig
